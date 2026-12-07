@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta id="apple-status-bar-meta" name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="轻记算账" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no, email=no" />
+  <meta id="theme-color-meta" name="theme-color" content="#ffffff" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Ctext x='90' y='118' font-size='92' font-weight='700' text-anchor='middle' fill='white' font-family='-apple-system,sans-serif'%3E%C2%A5%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%234f46e5'/%3E%3Ctext x='96' y='126' font-size='96' font-weight='700' text-anchor='middle' fill='white' font-family='sans-serif'%3E%C2%A5%3C/text%3E%3C/svg%3E" />
+  <title>轻记 · 大学生月度生活费算账助手</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior-y: none;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'MiSans', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      padding-left: var(--sal);
+      padding-right: var(--sar);
+    }
+    .safe-header {
+      padding-top: var(--sat);
+    }
+    .safe-bottom-nav {
+      padding-bottom: calc(var(--sab) + 0.5rem);
+    }
+    .safe-main-pb {
+      padding-bottom: calc(var(--sab) + 5.5rem);
+    }
+    @media (min-width: 640px) {
+      .safe-main-pb {
+        padding-bottom: 2.5rem;
+      }
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    input[type="date"],
+    select {
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 44px;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1rem;
+      padding-right: 2.25rem;
+    }
+    html.dark select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    html.dark input[type="range"] {
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+      cursor: pointer;
+    }
+    html.dark input[type="range"]::-webkit-slider-thumb {
+      background: #6366f1;
+      border-color: #1e293b;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+      cursor: pointer;
+    }
+    html.dark input[type="range"]::-moz-range-thumb {
+      background: #6366f1;
+      border-color: #1e293b;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-20 sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input id="import-file-input" type="file" accept=".json,application/json,text/plain" class="hidden" />
+
+  <!-- Clear Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl max-w-sm w-full p-6 border border-slate-100 dark:border-slate-800">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">确认清空支出记录？</h3>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">此操作将删除本月所有已添加的支出项目，但会保留你的可支配资金和目标余量设置。</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancel-clear-btn" type="button" class="min-h-[44px] px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 rounded-xl transition-all">取消</button>
+        <button id="confirm-clear-btn" type="button" class="min-h-[44px] px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 active:scale-95 rounded-xl transition-all">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 safe-header transition-colors duration-200">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-bold text-slate-900 dark:text-slate-100 truncate leading-tight">轻记 · 大学生算账助手</h1>
+          <p id="current-month-label" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <button id="theme-toggle-btn" type="button" title="切换深浅色主题" class="min-h-[38px] min-w-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 rounded-xl transition-all">
+          <span id="theme-icon-wrap" class="inline-flex items-center justify-center"><i data-lucide="monitor" class="w-4 h-4"></i></span>
+          <span id="theme-label" class="hidden lg:inline">跟随系统</span>
+        </button>
+        <button id="export-backup-btn" type="button" title="导出 JSON 备份" class="min-h-[38px] min-w-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 rounded-xl transition-all">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden md:inline">导出备份</span>
+        </button>
+        <button id="import-backup-btn" type="button" title="导入 JSON 备份" class="min-h-[38px] min-w-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 rounded-xl transition-all">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span class="hidden md:inline">导入备份</span>
+        </button>
+        <button id="load-demo-btn" type="button" class="min-h-[38px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-95 rounded-xl transition-all">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>填入示例</span>
+        </button>
+        <button id="open-clear-btn" type="button" title="清空记录" class="min-h-[38px] min-w-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 rounded-xl transition-all">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">清空记录</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 safe-main-pb space-y-5 sm:space-y-6">
+    <!-- Top Budget Config & KPI Overview -->
+    <section id="section-overview" class="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <!-- Left: Custom Budget & Target Reserve Controls -->
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-5 transition-colors">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+            本月资金规划
+          </h2>
+          <span id="status-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium"></span>
+        </div>
+
+        <!-- Disposable Funds Input -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="disposable-input" class="text-sm font-medium text-slate-700 dark:text-slate-300">本月可支配资金（元）</label>
+            <span class="text-xs text-slate-400 dark:text-slate-500">生活费 + 兼职/零花</span>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 font-semibold">¥</span>
+            <input id="disposable-input" type="number" inputmode="decimal" min="0" step="50" value="2000"
+              class="w-full min-h-[46px] pl-8 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-semibold text-slate-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition-all" />
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-disposable="1500" class="preset-disposable min-h-[36px] px-2 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 hover:text-indigo-700 dark:hover:text-indigo-300 active:scale-95 text-slate-600 dark:text-slate-300 rounded-lg transition-all">¥1,500</button>
+            <button type="button" data-disposable="2000" class="preset-disposable min-h-[36px] px-2 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 hover:text-indigo-700 dark:hover:text-indigo-300 active:scale-95 text-slate-600 dark:text-slate-300 rounded-lg transition-all">¥2,000</button>
+            <button type="button" data-disposable="2500" class="preset-disposable min-h-[36px] px-2 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 hover:text-indigo-700 dark:hover:text-indigo-300 active:scale-95 text-slate-600 dark:text-slate-300 rounded-lg transition-all">¥2,500</button>
+            <button type="button" data-disposable="3000" class="preset-disposable min-h-[36px] px-2 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 hover:text-indigo-700 dark:hover:text-indigo-300 active:scale-95 text-slate-600 dark:text-slate-300 rounded-lg transition-all">¥3,000</button>
+          </div>
+        </div>
+
+        <!-- Target Reserve Input -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="reserve-input" class="text-sm font-medium text-slate-700 dark:text-slate-300">本月目标余量（元）</label>
+            <span id="reserve-percent-label" class="text-xs font-medium text-indigo-600 dark:text-indigo-400"></span>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 font-semibold">¥</span>
+            <input id="reserve-input" type="number" inputmode="decimal" min="0" step="50" value="400"
+              class="w-full min-h-[46px] pl-8 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-semibold text-slate-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition-all" />
+          </div>
+          <div class="py-1.5">
+            <input id="reserve-slider" type="range" min="0" max="2000" step="50" value="400" class="w-full" />
+          </div>
+          <p id="reserve-warning" class="hidden text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>目标余量已超过可支配资金，请适当调低余量或增加资金。</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Live KPI Cards & Progress -->
+      <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-3.5 sm:p-4 transition-colors">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">可自由消费额度</p>
+            <p id="kpi-spendable" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">¥1,600</p>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">资金 - 目标余量</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-3.5 sm:p-4 transition-colors">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">本月已支出</p>
+            <p id="kpi-spent" class="text-xl sm:text-2xl font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">¥0</p>
+            <p id="kpi-tx-count" class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">共 0 笔消费</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-3.5 sm:p-4 transition-colors">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">剩余可消费</p>
+            <p id="kpi-remaining-spendable" class="text-xl sm:text-2xl font-bold tabular-nums">¥1,600</p>
+            <p id="kpi-daily-allowance" class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">日均可用 ¥0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-3.5 sm:p-4 transition-colors">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">当前实际余量</p>
+            <p id="kpi-actual-reserve" class="text-xl sm:text-2xl font-bold tabular-nums">¥2,000</p>
+            <p id="kpi-reserve-diff" class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">高于目标 ¥1,600</p>
+          </div>
+        </div>
+
+        <!-- Progress Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-3.5 flex-1 flex flex-col justify-center transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">消费额度使用进度</h3>
+              <p id="progress-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+            </div>
+            <span id="progress-percent" class="text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">0%</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full rounded-full transition-all duration-300 bg-emerald-500" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>安全线：控制在 <strong id="safe-limit-label" class="text-slate-700 dark:text-slate-200 font-semibold">¥1,600</strong> 以内</span>
+            <span>总额上限：<strong id="total-limit-label" class="text-slate-700 dark:text-slate-200 font-semibold">¥2,000</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Add Expense + Expense List + Category Chart -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+      <!-- Left Column: Add Expense Form & Category Chart -->
+      <div class="lg:col-span-5 space-y-4 sm:space-y-5">
+        <!-- Add Expense Card -->
+        <div id="section-add" class="scroll-mt-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 transition-colors">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2 mb-4">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+            记一笔支出
+          </h2>
+          <form id="expense-form" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="expense-amount" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">金额（元）</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-base sm:text-sm font-semibold">¥</span>
+                  <input id="expense-amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required
+                    class="w-full min-h-[44px] pl-7 pr-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-base sm:text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800" />
+                </div>
+              </div>
+              <div>
+                <label for="expense-category" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">消费分类</label>
+                <select id="expense-category"
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800">
+                  <option value="餐饮美食">🍜 餐饮美食</option>
+                  <option value="学习用品">📚 学习用品</option>
+                  <option value="日常购物">🛍️ 日常购物</option>
+                  <option value="交通出行">🚇 交通出行</option>
+                  <option value="社交娱乐">🎮 社交娱乐</option>
+                  <option value="其他支出">📦 其他支出</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="expense-title" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">项目名称 / 备注</label>
+                <input id="expense-title" type="text" maxlength="30" placeholder="例如：二食堂午饭" required
+                  class="w-full min-h-[44px] px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800" />
+              </div>
+              <div>
+                <label for="expense-date" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">消费日期</label>
+                <input id="expense-date" type="date" required
+                  class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800" />
+              </div>
+            </div>
+
+            <!-- Quick Fill Chips -->
+            <div class="pt-0.5">
+              <span class="text-[11px] text-slate-400 dark:text-slate-500 block mb-1.5">快捷记账：</span>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" data-title="食堂三餐" data-amount="15" data-cat="餐饮美食" class="quick-fill min-h-[36px] px-2 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 hover:text-indigo-700 dark:hover:text-indigo-300 active:scale-95 text-slate-600 dark:text-slate-300 rounded-lg transition-all truncate">食堂 ¥15</button>
+                <button type="button" data-title="咖啡/奶茶" data-amount="18" data-cat="餐饮美食" class="quick-fill min-h-[36px] px-2 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 hover:text-indigo-700 dark:hover:text-indigo-300 active:scale-95 text-slate-600 dark:text-slate-300 rounded-lg transition-all truncate">奶茶 ¥18</button>
+                <button type="button" data-title="打印/资料" data-amount="12" data-cat="学习用品" class="quick-fill min-h-[36px] px-2 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 hover:text-indigo-700 dark:hover:text-indigo-300 active:scale-95 text-slate-600 dark:text-slate-300 rounded-lg transition-all truncate">资料 ¥12</button>
+                <button type="button" data-title="地铁/公交" data-amount="6" data-cat="交通出行" class="quick-fill min-h-[36px] px-2 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/70 hover:text-indigo-700 dark:hover:text-indigo-300 active:scale-95 text-slate-600 dark:text-slate-300 rounded-lg transition-all truncate">通勤 ¥6</button>
+              </div>
+            </div>
+
+            <button type="submit"
+              class="w-full min-h-[46px] py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-base sm:text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>添加支出项目</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Category Breakdown Chart -->
+        <div id="section-chart" class="scroll-mt-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+              支出分类占比
+            </h2>
+            <span id="chart-total-label" class="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums"></span>
+          </div>
+          <div class="relative h-60 flex items-center justify-center">
+            <canvas id="category-chart"></canvas>
+            <div id="chart-empty" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 text-sm pointer-events-none">
+              <i data-lucide="bar-chart-2" class="w-8 h-8 mb-1.5 opacity-40"></i>
+              <span>暂无支出数据</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Expense List -->
+      <div id="section-list" class="scroll-mt-20 lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4 transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <i data-lucide="receipt" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+            本月支出明细
+            <span id="list-count-badge" class="px-2 py-0.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full">0</span>
+          </h2>
+          <div class="flex items-center gap-2">
+            <select id="filter-category"
+              class="px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-base sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">全部分类</option>
+              <option value="餐饮美食">餐饮美食</option>
+              <option value="学习用品">学习用品</option>
+              <option value="日常购物">日常购物</option>
+              <option value="交通出行">交通出行</option>
+              <option value="社交娱乐">社交娱乐</option>
+              <option value="其他支出">其他支出</option>
+            </select>
+            <div class="relative flex-1 sm:w-44">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="search-input" type="text" placeholder="搜索项目..."
+                class="w-full min-h-[44px] pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-base sm:text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- List Container -->
+        <div id="expense-list" class="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[540px] overflow-y-auto pr-1"></div>
+
+        <!-- Empty State -->
+        <div id="list-empty" class="py-12 text-center space-y-2 hidden">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto">
+            <i data-lucide="inbox" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-medium text-slate-600 dark:text-slate-300">还没有支出记录</p>
+          <p class="text-xs text-slate-400 dark:text-slate-500">添加一笔支出，或点击顶部“填入示例”快速体验。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav aria-label="快捷导航" class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 pt-2 px-4 safe-bottom-nav transition-colors duration-200">
+    <div class="grid grid-cols-3 gap-2 max-w-md mx-auto">
+      <button type="button" data-target="section-overview" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-indigo-600 dark:text-indigo-400 active:bg-slate-100 dark:active:bg-slate-800 transition-colors">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[11px] font-medium">总览规划</span>
+      </button>
+      <button type="button" data-target="section-add" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-500 dark:text-slate-400 active:bg-slate-100 dark:active:bg-slate-800 transition-colors">
+        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+        <span class="text-[11px] font-medium">记一笔</span>
+      </button>
+      <button type="button" data-target="section-list" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-500 dark:text-slate-400 active:bg-slate-100 dark:active:bg-slate-800 transition-colors">
+        <i data-lucide="receipt" class="w-5 h-5"></i>
+        <span class="text-[11px] font-medium">支出明细</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      // Dynamic Web App Manifest for Android Chrome / Redmi HyperOS
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%234f46e5'/%3E%3Ctext x='96' y='126' font-size='96' font-weight='700' text-anchor='middle' fill='white' font-family='sans-serif'%3E%C2%A5%3C/text%3E%3C/svg%3E";
+        const manifest = {
+          name: '轻记 · 大学生算账助手',
+          short_name: '轻记算账',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#ffffff',
+          icons: [{ src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+
+      const STORAGE_KEY = 'college_budget_assistant_v1';
+      const THEME_KEY = 'college_budget_theme_v1';
+
+      const CATEGORY_META = {
+        '餐饮美食': { color: '#6366f1', bg: 'bg-indigo-50 dark:bg-indigo-950/60', text: 'text-indigo-700 dark:text-indigo-300', emoji: '🍜' },
+        '学习用品': { color: '#0ea5e9', bg: 'bg-sky-50 dark:bg-sky-950/60', text: 'text-sky-700 dark:text-sky-300', emoji: '📚' },
+        '日常购物': { color: '#ec4899', bg: 'bg-pink-50 dark:bg-pink-950/60', text: 'text-pink-700 dark:text-pink-300', emoji: '🛍️' },
+        '交通出行': { color: '#10b981', bg: 'bg-emerald-50 dark:bg-emerald-950/60', text: 'text-emerald-700 dark:text-emerald-300', emoji: '🚇' },
+        '社交娱乐': { color: '#f59e0b', bg: 'bg-amber-50 dark:bg-amber-950/60', text: 'text-amber-700 dark:text-amber-300', emoji: '🎮' },
+        '其他支出': { color: '#64748b', bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-700 dark:text-slate-300', emoji: '📦' }
+      };
+
+      let state = {
+        disposableFunds: 2000,
+        targetReserve: 400,
+        expenses: []
+      };
+
+      let themeMode = 'system'; // 'system' | 'light' | 'dark'
+      let filterCategory = 'ALL';
+      let searchQuery = '';
+      let chartInstance = null;
+
+      // DOM Elements
+      const disposableInput = document.getElementById('disposable-input');
+      const reserveInput = document.getElementById('reserve-input');
+      const reserveSlider = document.getElementById('reserve-slider');
+      const reservePercentLabel = document.getElementById('reserve-percent-label');
+      const reserveWarning = document.getElementById('reserve-warning');
+      const statusBadge = document.getElementById('status-badge');
+
+      const kpiSpendable = document.getElementById('kpi-spendable');
+      const kpiSpent = document.getElementById('kpi-spent');
+      const kpiTxCount = document.getElementById('kpi-tx-count');
+      const kpiRemainingSpendable = document.getElementById('kpi-remaining-spendable');
+      const kpiDailyAllowance = document.getElementById('kpi-daily-allowance');
+      const kpiActualReserve = document.getElementById('kpi-actual-reserve');
+      const kpiReserveDiff = document.getElementById('kpi-reserve-diff');
+
+      const progressSubtitle = document.getElementById('progress-subtitle');
+      const progressPercent = document.getElementById('progress-percent');
+      const progressBar = document.getElementById('progress-bar');
+      const safeLimitLabel = document.getElementById('safe-limit-label');
+      const totalLimitLabel = document.getElementById('total-limit-label');
+
+      const expenseForm = document.getElementById('expense-form');
+      const expenseAmount = document.getElementById('expense-amount');
+      const expenseCategory = document.getElementById('expense-category');
+      const expenseTitle = document.getElementById('expense-title');
+      const expenseDate = document.getElementById('expense-date');
+
+      const expenseListEl = document.getElementById('expense-list');
+      const listEmptyEl = document.getElementById('list-empty');
+      const listCountBadge = document.getElementById('list-count-badge');
+      const filterSelect = document.getElementById('filter-category');
+      const searchInput = document.getElementById('search-input');
+
+      const chartEmptyEl = document.getElementById('chart-empty');
+      const chartTotalLabel = document.getElementById('chart-total-label');
+      const confirmModal = document.getElementById('confirm-modal');
+      const importFileInput = document.getElementById('import-file-input');
+
+      const themeToggleBtn = document.getElementById('theme-toggle-btn');
+      const themeIconWrap = document.getElementById('theme-icon-wrap');
+      const themeLabel = document.getElementById('theme-label');
+      const themeColorMeta = document.getElementById('theme-color-meta');
+      const appleStatusBarMeta = document.getElementById('apple-status-bar-meta');
+
+      const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function isDarkEffective() {
+        if (themeMode === 'dark') return true;
+        if (themeMode === 'light') return false;
+        return colorSchemeQuery.matches;
+      }
+
+      function applyTheme(reRenderChart = true) {
+        const dark = isDarkEffective();
+        document.documentElement.classList.toggle('dark', dark);
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute('content', dark ? '#0f172a' : '#ffffff');
+        }
+        if (appleStatusBarMeta) {
+          appleStatusBarMeta.setAttribute('content', dark ? 'black-translucent' : 'default');
+        }
+
+        const iconName = themeMode === 'system' ? 'monitor' : themeMode === 'dark' ? 'moon' : 'sun';
+        const labelText = themeMode === 'system' ? '跟随系统' : themeMode === 'dark' ? '深色模式' : '浅色模式';
+        themeIconWrap.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
+        themeLabel.textContent = labelText;
+        themeToggleBtn.setAttribute('title', `当前：${labelText}（点击切换）`);
+
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+        if (reRenderChart) {
+          renderChart();
+        }
+      }
+
+      function loadTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'system' || saved === 'light' || saved === 'dark') {
+            themeMode = saved;
+          }
+        } catch (e) {}
+      }
+
+      function saveTheme() {
+        try {
+          localStorage.setItem(THEME_KEY, themeMode);
+        } catch (e) {}
+      }
+
+      colorSchemeQuery.addEventListener('change', () => {
+        if (themeMode === 'system') {
+          applyTheme(true);
+        }
+      });
+
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getRemainingDaysInMonth() {
+        const now = new Date();
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        return Math.max(1, lastDay - now.getDate() + 1);
+      }
+
+      function formatCurrency(val) {
+        const num = Number(val) || 0;
+        const sign = num < 0 ? '-' : '';
+        const abs = Math.abs(num);
+        const formatted = Number.isInteger(abs)
+          ? abs.toLocaleString('zh-CN')
+          : abs.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return `${sign}¥${formatted}`;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.disposableFunds === 'number') state.disposableFunds = Math.max(0, parsed.disposableFunds);
+            if (typeof parsed.targetReserve === 'number') state.targetReserve = Math.max(0, parsed.targetReserve);
+            if (Array.isArray(parsed.expenses)) state.expenses = parsed.expenses;
+          }
+        } catch (e) {}
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900',
+          success: 'bg-emerald-600 text-white',
+          warning: 'bg-amber-600 text-white'
+        };
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-200 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 200);
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function renderChart() {
+        const ctx = document.getElementById('category-chart').getContext('2d');
+        const totals = {};
+        Object.keys(CATEGORY_META).forEach(cat => { totals[cat] = 0; });
+        state.expenses.forEach(item => {
+          const cat = CATEGORY_META[item.category] ? item.category : '其他支出';
+          totals[cat] += Number(item.amount) || 0;
+        });
+
+        const labels = [];
+        const data = [];
+        const colors = [];
+        Object.keys(totals).forEach(cat => {
+          if (totals[cat] > 0) {
+            labels.push(cat);
+            data.push(Number(totals[cat].toFixed(2)));
+            colors.push(CATEGORY_META[cat].color);
+          }
+        });
+
+        const totalSpent = data.reduce((sum, v) => sum + v, 0);
+        chartTotalLabel.textContent = totalSpent > 0 ? `总计 ${formatCurrency(totalSpent)}` : '';
+        chartEmptyEl.classList.toggle('hidden', data.length > 0);
+
+        if (chartInstance) {
+          chartInstance.destroy();
+          chartInstance = null;
+        }
+
+        if (data.length === 0) return;
+
+        const isMobile = window.innerWidth < 480;
+        const dark = isDarkEffective();
+        chartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{
+              data,
+              backgroundColor: colors,
+              borderWidth: 2,
+              borderColor: dark ? '#0f172a' : '#ffffff',
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: {
+                position: isMobile ? 'bottom' : 'right',
+                labels: {
+                  boxWidth: 10,
+                  boxHeight: 10,
+                  usePointStyle: true,
+                  pointStyle: 'circle',
+                  font: { size: 12 },
+                  color: dark ? '#cbd5e1' : '#475569'
+                }
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const val = context.parsed || 0;
+                    const pct = totalSpent > 0 ? ((val / totalSpent) * 100).toFixed(1) : '0.0';
+                    return ` ${context.label}: ${formatCurrency(val)} (${pct}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function renderExpenseList() {
+        const filtered = state.expenses
+          .filter(item => {
+            const matchCat = filterCategory === 'ALL' || item.category === filterCategory;
+            const q = searchQuery.trim().toLowerCase();
+            const matchSearch = !q || item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+            return matchCat && matchSearch;
+          })
+          .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+
+        listCountBadge.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          expenseListEl.innerHTML = '';
+          listEmptyEl.classList.remove('hidden');
+          return;
+        }
+
+        listEmptyEl.classList.add('hidden');
+        expenseListEl.innerHTML = filtered.map(item => {
+          const meta = CATEGORY_META[item.category] || CATEGORY_META['其他支出'];
+          return `
+            <div class="py-3 flex items-center justify-between gap-3 group hover:bg-slate-50/80 dark:hover:bg-slate-800/60 px-2 rounded-xl transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl ${meta.bg} ${meta.text} flex items-center justify-center text-lg shrink-0">
+                  ${meta.emoji}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(item.title)}</p>
+                  <div class="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                    <span class="px-1.5 py-0.5 rounded-md ${meta.bg} ${meta.text} font-medium">${escapeHtml(item.category)}</span>
+                    <span>${escapeHtml(item.date || '')}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">-${formatCurrency(item.amount)}</span>
+                <button type="button" data-delete-id="${item.id}" aria-label="删除支出项目"
+                  class="delete-expense-btn min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 active:scale-90 rounded-lg transition-all">
+                  <i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+      }
+
+      function renderSummary() {
+        const disposable = Math.max(0, Number(state.disposableFunds) || 0);
+        const reserve = Math.max(0, Number(state.targetReserve) || 0);
+        const spendableBudget = disposable - reserve;
+        const totalSpent = state.expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+        const remainingSpendable = spendableBudget - totalSpent;
+        const actualReserve = disposable - totalSpent;
+        const reserveDiff = actualReserve - reserve;
+
+        if (document.activeElement !== disposableInput) {
+          disposableInput.value = disposable;
+        }
+        if (document.activeElement !== reserveInput) {
+          reserveInput.value = reserve;
+        }
+        reserveSlider.max = Math.max(disposable, reserve, 100);
+        reserveSlider.value = reserve;
+
+        const reservePct = disposable > 0 ? Math.round((reserve / disposable) * 100) : 0;
+        reservePercentLabel.textContent = `占资金 ${reservePct}%`;
+        reserveWarning.classList.toggle('hidden', reserve <= disposable);
+
+        kpiSpendable.textContent = formatCurrency(spendableBudget);
+        kpiSpendable.className = `text-xl sm:text-2xl font-bold tabular-nums ${spendableBudget < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'}`;
+
+        kpiSpent.textContent = formatCurrency(totalSpent);
+        kpiTxCount.textContent = `共 ${state.expenses.length} 笔消费`;
+
+        kpiRemainingSpendable.textContent = formatCurrency(remainingSpendable);
+        kpiRemainingSpendable.className = `text-xl sm:text-2xl font-bold tabular-nums ${
+          remainingSpendable < 0
+            ? 'text-rose-600 dark:text-rose-400'
+            : remainingSpendable <= spendableBudget * 0.2
+            ? 'text-amber-600 dark:text-amber-400'
+            : 'text-emerald-600 dark:text-emerald-400'
+        }`;
+
+        const daysLeft = getRemainingDaysInMonth();
+        const dailyAllow = remainingSpendable > 0 ? remainingSpendable / daysLeft : 0;
+        kpiDailyAllowance.textContent = `余 ${daysLeft} 天 · 日均 ${formatCurrency(dailyAllow)}`;
+
+        kpiActualReserve.textContent = formatCurrency(actualReserve);
+        kpiActualReserve.className = `text-xl sm:text-2xl font-bold tabular-nums ${
+          actualReserve < 0
+            ? 'text-rose-600 dark:text-rose-400'
+            : actualReserve < reserve
+            ? 'text-amber-600 dark:text-amber-400'
+            : 'text-emerald-600 dark:text-emerald-400'
+        }`;
+
+        if (reserveDiff >= 0) {
+          kpiReserveDiff.textContent = `高于目标余量 ${formatCurrency(reserveDiff)}`;
+          kpiReserveDiff.className = 'text-[11px] text-emerald-600 dark:text-emerald-400 mt-1';
+        } else {
+          kpiReserveDiff.textContent = `低于目标余量 ${formatCurrency(Math.abs(reserveDiff))}`;
+          kpiReserveDiff.className = 'text-[11px] text-rose-600 dark:text-rose-400 mt-1';
+        }
+
+        let pct = 0;
+        if (spendableBudget > 0) {
+          pct = (totalSpent / spendableBudget) * 100;
+        } else if (totalSpent > 0) {
+          pct = 100;
+        }
+        const clampedPct = Math.min(100, Math.max(0, pct));
+        progressPercent.textContent = `${Math.round(pct)}%`;
+        progressBar.style.width = `${clampedPct}%`;
+        safeLimitLabel.textContent = formatCurrency(Math.max(0, spendableBudget));
+        totalLimitLabel.textContent = formatCurrency(disposable);
+
+        if (actualReserve < 0) {
+          statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300';
+          statusBadge.textContent = '已超支';
+          progressBar.className = 'h-full rounded-full transition-all duration-300 bg-rose-500';
+          progressSubtitle.textContent = `已超出本月可支配资金 ${formatCurrency(Math.abs(actualReserve))}，建议暂停非必要消费。`;
+        } else if (remainingSpendable < 0) {
+          statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+          statusBadge.textContent = '触及余量线';
+          progressBar.className = 'h-full rounded-full transition-all duration-300 bg-amber-500';
+          progressSubtitle.textContent = `已动用目标余量 ${formatCurrency(Math.abs(remainingSpendable))}，注意控制后续支出。`;
+        } else if (pct >= 80) {
+          statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+          statusBadge.textContent = '接近上限';
+          progressBar.className = 'h-full rounded-full transition-all duration-300 bg-amber-500';
+          progressSubtitle.textContent = `消费额度已用 ${Math.round(pct)}%，剩余 ${formatCurrency(remainingSpendable)} 可自由支配。`;
+        } else {
+          statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
+          statusBadge.textContent = '预算健康';
+          progressBar.className = 'h-full rounded-full transition-all duration-300 bg-emerald-500';
+          progressSubtitle.textContent = `保持当前节奏，月末可顺利达成 ${formatCurrency(reserve)} 余量目标。`;
+        }
+      }
+
+      function renderAll() {
+        renderSummary();
+        renderExpenseList();
+        renderChart();
+        saveState();
+      }
+
+      // Event Listeners
+      themeToggleBtn.addEventListener('click', () => {
+        const order = ['system', 'light', 'dark'];
+        themeMode = order[(order.indexOf(themeMode) + 1) % order.length];
+        saveTheme();
+        applyTheme(true);
+        const names = { system: '已切换：跟随系统深浅色', light: '已切换：浅色模式', dark: '已切换：深色模式' };
+        showToast(names[themeMode], 'info');
+      });
+
+      disposableInput.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.disposableFunds = isNaN(val) || val < 0 ? 0 : val;
+        renderAll();
+      });
+
+      reserveInput.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.targetReserve = isNaN(val) || val < 0 ? 0 : val;
+        renderAll();
+      });
+
+      reserveSlider.addEventListener('input', (e) => {
+        state.targetReserve = parseFloat(e.target.value) || 0;
+        reserveInput.value = state.targetReserve;
+        renderAll();
+      });
+
+      document.querySelectorAll('.preset-disposable').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.disposableFunds = Number(btn.dataset.disposable);
+          disposableInput.value = state.disposableFunds;
+          renderAll();
+          showToast(`可支配资金已设为 ${formatCurrency(state.disposableFunds)}`, 'info');
+        });
+      });
+
+      document.querySelectorAll('.quick-fill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          expenseTitle.value = btn.dataset.title;
+          expenseAmount.value = btn.dataset.amount;
+          expenseCategory.value = btn.dataset.cat;
+          expenseAmount.focus();
+        });
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.target;
+          const el = document.getElementById(targetId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          document.querySelectorAll('.mobile-nav-btn').forEach(b => {
+            b.classList.remove('text-indigo-600', 'dark:text-indigo-400');
+            b.classList.add('text-slate-500', 'dark:text-slate-400');
+          });
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+          btn.classList.add('text-indigo-600', 'dark:text-indigo-400');
+        });
+      });
+
+      expenseForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseFloat(expenseAmount.value);
+        const title = expenseTitle.value.trim();
+        const category = expenseCategory.value;
+        const date = expenseDate.value || getTodayISO();
+
+        if (isNaN(amount) || amount <= 0) {
+          showToast('请输入大于 0 的有效金额', 'warning');
+          return;
+        }
+        if (!title) {
+          showToast('请输入支出项目名称', 'warning');
+          return;
+        }
+
+        state.expenses.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          title,
+          amount: Number(amount.toFixed(2)),
+          category,
+          date
+        });
+
+        expenseAmount.value = '';
+        expenseTitle.value = '';
+        if (document.activeElement) document.activeElement.blur();
+        renderAll();
+        showToast(`已记录：${title} (-${formatCurrency(amount)})`, 'success');
+      });
+
+      expenseListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.delete-expense-btn');
+        if (!btn) return;
+        const id = Number(btn.dataset.deleteId);
+        const target = state.expenses.find(x => x.id === id);
+        state.expenses = state.expenses.filter(x => x.id !== id);
+        renderAll();
+        if (target) {
+          showToast(`已删除：${target.title}`, 'info');
+        }
+      });
+
+      filterSelect.addEventListener('change', (e) => {
+        filterCategory = e.target.value;
+        renderExpenseList();
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderExpenseList();
+      });
+
+      document.getElementById('export-backup-btn').addEventListener('click', async () => {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          disposableFunds: state.disposableFunds,
+          targetReserve: state.targetReserve,
+          expenses: state.expenses
+        };
+        const fileName = `轻记账单备份_${getTodayISO()}.json`;
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const file = new File([jsonStr], fileName, { type: 'application/json' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: '轻记账单备份' });
+            showToast('已调起系统分享保存备份', 'success');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('已导出账单备份文件 (.json)', 'success');
+      });
+
+      document.getElementById('import-backup-btn').addEventListener('click', () => {
+        importFileInput.value = '';
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (typeof parsed.disposableFunds !== 'number' || typeof parsed.targetReserve !== 'number' || !Array.isArray(parsed.expenses)) {
+              showToast('备份文件格式不正确', 'warning');
+              return;
+            }
+            state.disposableFunds = Math.max(0, parsed.disposableFunds);
+            state.targetReserve = Math.max(0, parsed.targetReserve);
+            state.expenses = parsed.expenses.filter(item => item && typeof item.title === 'string' && typeof item.amount === 'number');
+            disposableInput.value = state.disposableFunds;
+            reserveInput.value = state.targetReserve;
+            renderAll();
+            showToast(`已成功导入 ${state.expenses.length} 条记录`, 'success');
+          } catch (err) {
+            showToast('无法解析备份文件', 'warning');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('load-demo-btn').addEventListener('click', () => {
+        const today = getTodayISO();
+        const ym = today.slice(0, 7);
+        state.disposableFunds = 2200;
+        state.targetReserve = 500;
+        state.expenses = [
+          { id: 101, title: '一食堂早午晚餐', amount: 34.5, category: '餐饮美食', date: `${ym}-01` },
+          { id: 102, title: '专业课教材与习题集', amount: 118, category: '学习用品', date: `${ym}-02` },
+          { id: 103, title: '校园卡充值与地铁通勤', amount: 50, category: '交通出行', date: `${ym}-03` },
+          { id: 104, title: '社团聚餐 AA 制', amount: 68, category: '社交娱乐', date: `${ym}-05` },
+          { id: 105, title: '洗发水与宿舍日用品', amount: 79.9, category: '日常购物', date: today }
+        ];
+        disposableInput.value = state.disposableFunds;
+        reserveInput.value = state.targetReserve;
+        renderAll();
+        showToast('已填入本月示例账单', 'success');
+      });
+
+      document.getElementById('open-clear-btn').addEventListener('click', () => {
+        if (state.expenses.length === 0) {
+          showToast('当前没有可清空的支出记录', 'info');
+          return;
+        }
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+
+      document.getElementById('cancel-clear-btn').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+
+      document.getElementById('confirm-clear-btn').addEventListener('click', () => {
+        state.expenses = [];
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        renderAll();
+        showToast('已清空本月所有支出记录', 'info');
+      });
+
+      // Init
+      const now = new Date();
+      document.getElementById('current-month-label').textContent = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月账本`;
+      expenseDate.value = getTodayISO();
+      loadTheme();
+      loadState();
+      applyTheme(false);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
